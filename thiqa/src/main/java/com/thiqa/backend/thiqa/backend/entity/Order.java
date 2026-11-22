@@ -49,6 +49,13 @@ public class Order {
 
   private LocalDateTime closedAt;
 
+  private String deliveryLabel;
+
+  @Enumerated(EnumType.STRING)
+  private City deliveryCity;
+
+  private String deliveryDetails;
+
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<OrderItem> items = new ArrayList<>();
 }

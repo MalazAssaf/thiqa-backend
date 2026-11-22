@@ -13,6 +13,8 @@ public record OrderRequest(
 
     @NotNull(message = "Payment method is required.") PaymentMethod paymentMethod,
 
+    @NotNull(message = "Choose a delivery address.") Long addressId,
+
     @NotEmpty(message = "Your cart is empty.") List<@Valid Item> items) {
   public record Item(
       @NotNull(message = "Product is required") Long productId,

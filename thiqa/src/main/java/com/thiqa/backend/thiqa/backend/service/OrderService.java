@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.thiqa.backend.thiqa.backend.dto.OrderRequest;
 import com.thiqa.backend.thiqa.backend.dto.OrderResponse;
 import com.thiqa.backend.thiqa.backend.dto.StoreOrderResponse;
+import com.thiqa.backend.thiqa.backend.entity.Address;
 import com.thiqa.backend.thiqa.backend.entity.Customer;
 import com.thiqa.backend.thiqa.backend.entity.Order;
 import com.thiqa.backend.thiqa.backend.entity.OrderItem;
@@ -17,6 +18,7 @@ import com.thiqa.backend.thiqa.backend.entity.OrderStatus;
 import com.thiqa.backend.thiqa.backend.entity.PaymentMethod;
 import com.thiqa.backend.thiqa.backend.entity.Product;
 import com.thiqa.backend.thiqa.backend.entity.Store;
+import com.thiqa.backend.thiqa.backend.repository.AddressRepository;
 import com.thiqa.backend.thiqa.backend.repository.OrderRepository;
 import com.thiqa.backend.thiqa.backend.repository.ProductRepository;
 import com.thiqa.backend.thiqa.backend.repository.StoreRepository;
@@ -32,6 +34,7 @@ public class OrderService {
   private final ProductRepository productRepository;
   private final OrderRepository orderRepository;
   private final ScoreService scoreService;
+  private final AddressRepository addressRepository;
 
   @Transactional
   public OrderResponse place(Customer customer, OrderRequest request) {
@@ -51,6 +54,12 @@ public class OrderService {
     order.setStore(store);
     order.setPaymentMethod(request.paymentMethod());
     order.setScoreAtOrder(score);
+
+    Address address = addressRepository.findByIdAndCustomer(request.addressId(), customer)
+        .orElseThrow(() -> CustomResponseException.badRequestException("Choose a valid delivery address."));
+    order.setDeliveryLabel(address.getLabel());
+    order.setDeliveryCity(address.getCity());
+    order.setDeliveryDetails(address.getDetails());
 
     BigDecimal total = BigDecimal.ZERO;
 
@@ -96,6 +105,9 @@ public class OrderService {
         o.getTotal(),
         o.getCreatedAt(),
         o.getClosedAt(),
+        o.getDeliveryLabel(),
+        o.getDeliveryCity(),
+        o.getDeliveryDetails(),
         o.getItems().stream().map(i -> new OrderResponse.Item(
             i.getProduct().getId(),
             i.getProduct().getName(),
@@ -214,6 +226,11 @@ public class OrderService {
         o.getTotal(),
         o.getCreatedAt(),
         o.getClosedAt(),
+        o.getDeliveryCity(),
+        o.getStatus() == OrderStatus.PENDING || o.getStatus() == OrderStatus.REJECTED // Store sees the full address
+                                                                                      // once accepts the order
+            ? null
+            : o.getDeliveryDetails(),
         o.getItems().stream().map(i -> new OrderResponse.Item(
             i.getProduct().getId(),
             i.getProduct().getName(),
