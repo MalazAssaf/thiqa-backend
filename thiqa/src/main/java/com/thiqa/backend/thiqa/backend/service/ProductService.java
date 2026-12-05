@@ -10,6 +10,7 @@ import com.thiqa.backend.thiqa.backend.shared.CustomResponseException;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -69,7 +70,13 @@ public class ProductService {
   }
 
   public void delete(Store store, Long id) {
-    productRepository.delete(findOwned(store, id));
+    Product product = findOwned(store, id);
+    try {
+      productRepository.delete(product);
+    } catch (DataIntegrityViolationException e) {
+      throw CustomResponseException.badRequestException(
+          "This product is in past orders, so it can't be deleted. Set its stock to 0 to stop selling it.");
+    }
   }
 
   private String saveImage(MultipartFile file) throws IOException {
