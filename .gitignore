@@ -35,4 +35,4 @@ build/
 # Images
 uploads/
 
-application-secrets.properties
+application.properties
