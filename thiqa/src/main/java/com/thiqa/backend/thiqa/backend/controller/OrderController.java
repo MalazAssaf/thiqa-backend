@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -44,7 +45,8 @@ public class OrderController {
 
   @GetMapping("/cod-allowed")
   public GlobalResponse<Boolean> codAllowed(@AuthenticationPrincipal Customer customer,
-      @RequestParam Long storeId) {
-    return new GlobalResponse<>(orderService.codAllowed(customer, storeId));
+      @RequestParam Long storeId,
+      @RequestParam BigDecimal total) {
+    return new GlobalResponse<>(orderService.codAllowed(customer, storeId, total));
   }
 }

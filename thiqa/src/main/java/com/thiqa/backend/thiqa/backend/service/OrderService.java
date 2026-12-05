@@ -42,18 +42,10 @@ public class OrderService {
         .orElseThrow(
             () -> CustomResponseException.resourceNotFoundException("Store with " + request.storeId() + " not found!"));
 
-    Integer score = scoreService.score(customer);
-
-    if (request.paymentMethod() == PaymentMethod.COD && !codAllowed(store, score)) {
-      throw CustomResponseException.badRequestException(
-          "Cash on delivery isn't available for this order. Please pay by card.");
-    }
-
     Order order = new Order();
     order.setCustomer(customer);
     order.setStore(store);
     order.setPaymentMethod(request.paymentMethod());
-    order.setScoreAtOrder(score);
 
     Address address = addressRepository.findByIdAndCustomer(request.addressId(), customer)
         .orElseThrow(() -> CustomResponseException.badRequestException("Choose a valid delivery address."));
@@ -85,6 +77,16 @@ public class OrderService {
     }
 
     order.setTotal(total);
+
+    // The score depends on this order's value, so it's computed once the total is
+    // known
+    Integer score = scoreService.score(customer, total);
+    if (request.paymentMethod() == PaymentMethod.COD && !codAllowed(store, score)) {
+      throw CustomResponseException.badRequestException(
+          "Cash on delivery isn't available for this order. Please pay by card.");
+    }
+    order.setScoreAtOrder(score);
+
     order.setStatus(request.paymentMethod() == PaymentMethod.CARD ? OrderStatus.CONFIRMED : OrderStatus.PENDING);
     return toResponse(orderRepository.save(order));
   }
@@ -198,10 +200,10 @@ public class OrderService {
         || score >= store.getRejectThreshold();
   }
 
-  public boolean codAllowed(Customer customer, Long storeId) {
+  public boolean codAllowed(Customer customer, Long storeId, BigDecimal total) {
     Store store = storeRepository.findById(storeId)
         .orElseThrow(() -> CustomResponseException.resourceNotFoundException("Store not found."));
-    return codAllowed(store, scoreService.score(customer));
+    return codAllowed(store, scoreService.score(customer, total));
   }
 
   private void close(Order o, OrderStatus finalStatus, boolean restoreStock) {
