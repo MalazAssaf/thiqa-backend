@@ -6,7 +6,7 @@ target/
 
 ### STS ###
 .apt_generated
-.classpath
+.classpath  
 .factorypath
 .project
 .settings
@@ -34,3 +34,5 @@ build/
 
 # Images
 uploads/
+
+application-secrets.properties
