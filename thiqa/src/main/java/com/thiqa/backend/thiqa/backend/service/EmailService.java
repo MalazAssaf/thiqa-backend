@@ -19,14 +19,25 @@ public class EmailService {
   private String from;
 
   public void sendVerificationCode(String to, String code) {
-    SimpleMailMessage message = new SimpleMailMessage();
-    message.setFrom("Thiqa <" + from + ">");
-    message.setTo(to);
-    message.setSubject("Your Thiqa verification code");
-    message.setText(
+    send(to, "Your Thiqa verification code",
         "Your Thiqa verification code is: " + code + "\n\n" +
             "It expires in 10 minutes.\n" +
             "If you didn't create a Thiqa account, you can ignore this email.");
+  }
+
+  public void sendPasswordResetCode(String to, String code) {
+    send(to, "Reset your Thiqa password",
+        "Your Thiqa password reset code is: " + code + "\n\n" +
+            "It expires in 10 minutes.\n" +
+            "If you didn't ask to reset your password, you can ignore this email.");
+  }
+
+  private void send(String to, String subject, String text) {
+    SimpleMailMessage message = new SimpleMailMessage();
+    message.setFrom("Thiqa <" + from + ">");
+    message.setTo(to);
+    message.setSubject(subject);
+    message.setText(text);
 
     try {
       mailSender.send(message);

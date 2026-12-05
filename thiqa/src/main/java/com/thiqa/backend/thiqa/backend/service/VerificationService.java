@@ -19,6 +19,15 @@ public class VerificationService {
   private final EmailService emailService;
 
   public void sendCode(UserAccount user) {
+    emailService.sendVerificationCode(user.getEmail(), newCode(user));
+  }
+
+  public void sendResetCode(UserAccount user) {
+    emailService.sendPasswordResetCode(user.getEmail(), newCode(user));
+  }
+
+  // Saves a new 4-digit code that expires in 10 minutes
+  private String newCode(UserAccount user) {
     String code = String.valueOf(1000 + new Random().nextInt(9000));
 
     VerificationCode verificationCode = new VerificationCode();
@@ -27,7 +36,7 @@ public class VerificationService {
     verificationCode.setExpiresAt(LocalDateTime.now().plusMinutes(10));
     verificationCodeRepository.save(verificationCode);
 
-    emailService.sendVerificationCode(user.getEmail(), code);
+    return code;
   }
 
   public void checkCode(UserAccount user, String code) {
