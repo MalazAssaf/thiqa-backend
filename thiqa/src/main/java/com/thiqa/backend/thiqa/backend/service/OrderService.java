@@ -71,6 +71,8 @@ public class OrderService {
       item.setProduct(product);
       item.setQuantity(i.quantity());
       item.setUnitPrice(product.getPrice());
+      item.setProductName(product.getName());
+      item.setProductImageUrl(product.getImageUrl());
       order.getItems().add(item);
 
       total = total.add(product.getPrice().multiply(BigDecimal.valueOf(i.quantity())));
@@ -112,12 +114,11 @@ public class OrderService {
         o.getDeliveryDetails(),
         o.getItems().stream().map(i -> new OrderResponse.Item(
             i.getProduct().getId(),
-            i.getProduct().getName(),
-            i.getProduct().getImageUrl(),
+            i.getProductName() != null ? i.getProductName() : i.getProduct().getName(),
+            i.getProductImageUrl() != null ? i.getProductImageUrl() : i.getProduct().getImageUrl(),
             i.getQuantity(),
             i.getUnitPrice())).toList());
   }
-
   // Store Side
 
   public List<StoreOrderResponse> storeOrders(Store store) {
@@ -229,14 +230,15 @@ public class OrderService {
         o.getCreatedAt(),
         o.getClosedAt(),
         o.getDeliveryCity(),
-        o.getStatus() == OrderStatus.PENDING || o.getStatus() == OrderStatus.REJECTED // Store sees the full address
-                                                                                      // once accepts the order
-            ? null
-            : o.getDeliveryDetails(),
+        o.getStatus() == OrderStatus.PENDING
+            || o.getStatus() == OrderStatus.REJECTED
+            || o.getStatus() == OrderStatus.CANCELLED
+                ? null
+                : o.getDeliveryDetails(),
         o.getItems().stream().map(i -> new OrderResponse.Item(
             i.getProduct().getId(),
-            i.getProduct().getName(),
-            i.getProduct().getImageUrl(),
+            i.getProductName() != null ? i.getProductName() : i.getProduct().getName(),
+            i.getProductImageUrl() != null ? i.getProductImageUrl() : i.getProduct().getImageUrl(),
             i.getQuantity(),
             i.getUnitPrice())).toList());
   }

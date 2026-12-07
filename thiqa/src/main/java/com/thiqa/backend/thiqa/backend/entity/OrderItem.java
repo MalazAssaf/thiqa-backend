@@ -29,4 +29,7 @@ public class OrderItem {
 
   @Column(nullable = false, precision = 10, scale = 2)
   private BigDecimal unitPrice;
+
+  private String productName;
+  private String productImageUrl;
 }
